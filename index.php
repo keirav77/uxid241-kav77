@@ -1,5 +1,8 @@
 <?php 
 declare(strict_types=1);
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
 
 //require config so i dont have to reload it//
 //require 'config.php';
@@ -30,28 +33,28 @@ echo count($recipes);
 <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
-    <header>
+    <header class="site-header">
+    <div class="header-top">    
     <h1> Keira Vaughan's Cookbook</h1>
 <!-- Asked Ai why it was saying hello world twice, i pasted in my echo statement in the beginning of the php, and then i also put in the one in my html. 
  The answer I got was that both work but I will be able to have more control over the output, and other adjustments if I use the echo statement in the html. 
  So I decided to remove the echo "hello world!" after declaring the strict types. -->
+<div class="login-card">
+    <nav class="account-nav">
+        <a href="login.php">Log In</a>
+        <a href="register.php">Register</a>
+    </nav>
+</div>
+</div>
 
 <form action="search.php" method="GET">
     <label for="search_recipe">Search for a Recipe here:</label>
 
     <input type="text" id="search_recipe" name="search_recipe">
-
     <button type="submit">Search Recipes</button>
 </form>
-<aside class="login-card">
-    <p>Sign in or create an account to access your cookbook.</p>
-
-    <nav class="account-nav">
-        <a href="login.php">Log In</a>
-        <a href="register.php">Register</a>
-    </nav>
-</aside>
 </header>
+
 
 <main>
     <main class="page-layout">

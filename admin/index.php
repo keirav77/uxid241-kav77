@@ -1,8 +1,52 @@
 <?php
 declare(strict_types=1);
-
+// session_start();
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+error_reporting(E_ALL);
 require_once __DIR__ . '/../database.php';
 require_once __DIR__ . '/../require_login.php';
+
+// Fallback for servers running PHP older than 8.2 (such as the school's digm
+// server), where mysqli_execute_query() doesn't exist yet. It does the same
+// job with older mysqli functions: prepare the SQL, bind each value to its ?,
+// then run it. On PHP 8.2 and newer the real function exists, so this block
+// is skipped.
+if (!function_exists('mysqli_execute_query')) {
+function mysqli_execute_query(mysqli $mysql, string $query, ?array $params = null): mysqli_result|bool {
+// Keep the latest statement alive until the next query, so
+// mysqli_affected_rows() and mysqli_insert_id() still report its result
+// (closing it would reset them).
+static $last_statement = null;
+ 
+
+$statement = mysqli_prepare($mysql, $query);
+$last_statement = $statement;
+ 
+
+if ($params !== null && $params !== []) {
+$types = '';
+foreach ($params as $value) {
+$types .= is_int($value) ? 'i' : (is_float($value) ? 'd' : 's');
+}
+$values = array_values($params);
+mysqli_stmt_bind_param($statement, $types, ...$values);
+}
+ 
+
+mysqli_stmt_execute($statement);
+ 
+
+// INSERT, UPDATE and DELETE return no rows: report success with true,
+// like the real function, without asking for a result.
+if (mysqli_stmt_result_metadata($statement) === false) {
+return true;
+}
+ 
+
+return mysqli_stmt_get_result($statement);
+}
+}
 
 
 /*Asked ai how to fix an error after submitting form saying post value wasn't working */
@@ -112,7 +156,19 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
 </head>
 <body>
 <header>
-      <h1> Keira Vaughan's Cookbook</h1>
+          <header class="site-header">
+    <div class="header-top">    
+    <h1> Keira Vaughan's Cookbook</h1>
+<!-- Asked Ai why it was saying hello world twice, i pasted in my echo statement in the beginning of the php, and then i also put in the one in my html. 
+ The answer I got was that both work but I will be able to have more control over the output, and other adjustments if I use the echo statement in the html. 
+ So I decided to remove the echo "hello world!" after declaring the strict types. -->
+<div class="login-card">
+    <nav class="account-nav">
+        <a href="login.php">Log In</a>
+        <a href="register.php">Register</a>
+    </nav>
+</div>
+      
 <form action="../search.php" method="GET">
     <label for="search_recipe">Search for a Recipe here:</label>
 
@@ -150,16 +206,14 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
     id="added-servings"
     name="added-servings"
     min="1"
-    required
->
-<label for="added-prep-time">Prep time in minutes</label>
+    required>
+<label for="added-prep-time">Prep time</label>
 <input
     type="number"
     id="added-prep-time"
     name="added-prep-time"
     min="0"
-    required
->
+    required>
 
 
 
@@ -179,14 +233,13 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
 
     <button type="submit">Add Recipe</button>
 </form>
+    <form action="upload.php" method="post"
+  enctype="multipart/form-data">
+  <input type="file" name="photo">
+  <button type="submit">Upload</button>
+</form>
 
- <nav class="account-nav">
-        <a href="../index.php">Home</a>
-        <a href="logout.php">Log Out</a>
-    </nav>
-<button class= "img-upload">
-    <a href="upload.php">Upload Image</a>
-        </button>
+
 </header>
 
 <main>
@@ -194,12 +247,10 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
     <main class="page-layout">
 
     <section class="recipe-content">
-        <!-- All your recipe cards go here -->
+
     </section>
 
-    <aside class="login-card">
-        <!-- Your login form goes here -->
-    </aside>
+    
 
 <h2>All Recipes</h2>
 <!-- AI use: ChatGPT helped troubleshoot the recipe card foreach loop
@@ -267,7 +318,7 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
     <?php endforeach; ?>
     </section>
       
-
+</section>
     <h2>Welcome!</h2>
 
     <p>You are logged in as <?= e($user['email']) ?>.</p>

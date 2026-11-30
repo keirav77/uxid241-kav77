@@ -35,12 +35,25 @@ $recipe = mysqli_fetch_assoc($result);
 if (!$recipe) {
     exit('Recipe not found.');
 }
-$steps_sql = 'SELECT step_number,instruction, image
+$ingredients_sql = 'SELECT full_ingredient, unit,name, quantity 
+FROM ingredients 
+WHERE recipe_id =?';
+
+/* */
+$ingredients_stmt = mysqli_prepare($conn, $ingredients_sql);
+mysqli_stmt_bind_param($ingredients_stmt, 'i', $id);
+mysqli_stmt_execute($ingredients_stmt);
+$ingredients_result = mysqli_stmt_get_result($ingredients_stmt);
+$ingredients = mysqli_fetch_all($ingredients_result, MYSQLI_ASSOC);
+
+
+/*Steps section */
+$steps_sql = 'SELECT step_number, step_title, instructions, image
 
               FROM recipe_steps
               WHERE recipe_id = ?
               ORDER BY step_number';
-
+/*prepares my query, so MYSQL knows what to retrieve */
 $steps_stmt = mysqli_prepare($conn, $steps_sql);
 
 mysqli_stmt_bind_param($steps_stmt, 'i', $id);
@@ -67,21 +80,19 @@ $steps = mysqli_fetch_all($steps_result, MYSQLI_ASSOC);
 <body>
 
     <main>
-
+        <button class="back-home">
         <a href="index.php">← Back to all recipes</a>
-
+</button>
         <h1><?= e($recipe['title']) ?></h1>
   
         <!-- INDIVIDUAL RECIPE MAIN IMAGE -->
         <?php if (!empty($recipe['image'])) : ?>
-        <img
+        <img class="main-img"
             src="<?= e($recipe['image']); ?>"
             alt="<?= e($recipe['title']); ?>">
         <?php endif; ?>
        
-        <p>
-            Category: <?= e($recipe['category_name']) ?>
-</p>
+        <p>Category: <?= e($recipe['category_name']) ?> </p>
 
         <h3>
             <?= e($recipe['description']) ?>
@@ -94,11 +105,23 @@ $steps = mysqli_fetch_all($steps_result, MYSQLI_ASSOC);
         <p>
             Prep Time: <?= e($recipe['prep_time']) ?> min
         </p>
+    <section class="ingredients-section">
+        <h2>Ingredients</h2>
+            <ul class= "ingredients-list">
+                <?php foreach ($ingredients as $ingredient): ?>
+                    <li>
+                        <?php echo htmlspecialchars($ingredient['full_ingredient']); ?> 
+                    </li>
+                <?php endforeach; ?>
+                </ul>
+    </section>
+
         <!--Used ol because i wanted it to be an ordered list and not a bulleted list like ul!--> 
         <ol class="recipe-steps">
     <?php foreach ($steps as $step): ?>
         <li>
-            <?= e($step['instruction']) ?>
+            <h2><?php echo htmlspecialchars($step['step_title']); ?></h2>
+            <?= e($step['instructions']) ?>
             <?php if (!empty($step['image'])): ?>
                 <img class="step-image"
                      src="<?= e($step['image']) ?>"

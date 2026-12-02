@@ -11,18 +11,22 @@ require __DIR__ . '/config.php';
 
 //Asked Ai how why Im getting this error: Fatal error: Uncaught Error: Call to undefined function escape_html() in /Applications/MAMP/htdocs/uxid241-kav77/index.php:53 Stack trace: #0 {main} thrown in /Applications/MAMP/htdocs/uxid241-kav77/index.php on line 53
 
-
-
-
-
-
-
 $sql = 'SELECT r.id, r.title, r.description, r.servings,r.subtitle, r.prep_time, r.image, c.category_name
         FROM recipes r
-         JOIN categories c ON c.category_id = r.category_id
-        ORDER BY r.title';
+         JOIN categories c ON c.category_id = r.category_id';
+
+
+$categories = mysqli_fetch_all(
+    mysqli_query($conn, 'SELECT category_id, category_name FROM categories ORDER BY category_name'),
+    MYSQLI_ASSOC
+);
+$category = $_GET['category'] ?? '';
+if (ctype_digit($category)) {
+    $sql .= ' WHERE r.category_id = ' . (int)$category;
+}
+
+$sql .= ' ORDER BY c.category_name ASC, r.title ASC';
 $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
-echo count($recipes);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -53,25 +57,32 @@ echo count($recipes);
     <input type="text" id="search_recipe" name="search_recipe">
     <button type="submit">Search Recipes</button>
 </form>
+<form method="GET">
+    <label for="sort">Sort by</label>
+    <select id="sort" name="category" onchange="this.form.submit()">
+      select name="category">
+        <option value="">All categories</option>
+        <?php foreach ($categories as $cat): ?>
+            <option value="<?= e((string)$cat['category_id']) ?>"
+                <?= $category === (string)$cat['category_id'] ? 'selected' : '' ?>>
+                <?= e($cat['category_name']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
+    <button type="submit">Filter</button>
+</form>  
+
 </header>
-
-
 <main>
     <main class="page-layout">
 
     <section class="recipe-content">
-        <!-- All your recipe cards go here -->
-    </section>
-
-
-
-</main>
-<h2>All Recipes</h2>
+<h2>Recipes</h2>
  <section class="recipe-grid">
     
 <!-- AI use: ChatGPT helped troubleshoot the recipe card foreach loop
 // and explained how to structure one card for each recipe.!-->
-        <?php foreach ($recipes as $recipe): ?>
+    <?php foreach ($recipes as $recipe): ?>
     <article class="recipe-card">
 
 <!-- AI use: ChatGPT helped troubleshoot the e() escaping function
@@ -82,29 +93,24 @@ echo count($recipes);
      alt="<?= e($recipe['title']) ?>">
 
 <?php endif; ?>
-         <div class="recipe-info"> 
-
+    <div class="recipe-info"> 
    <p class="category">
     <?= e($recipe['category_name']) ?></p> 
+
  <h3><?= e($recipe['title']) ?> </h3>   
- <p class="subtitle"><?= e($recipe['subtitle']) ?></p>    
+    <p class="subtitle"><?= e($recipe['subtitle']) ?></p>    
     <p class= "description"><?= e($recipe['description']) ?></p>
            
      <div class="recipe-details">
-        <span>
-           Serves <?= e($recipe['servings']) ?> 
-        </span>
-     <a class="recipe-button"
-                   href="recipe.php?id=<?= e((string)$recipe['id']) ?>">
-                    View Recipe
-                </a>
+        <span>Serves <?= e($recipe['servings']) ?> </span>
+     <a class="recipe-button" href="recipe.php?id=<?= e((string)$recipe['id']) ?>">View Recipe</a>
             </div>  
         </div>
-
-       
-       
-            </article>
-              <?php endforeach; ?>
-            </section>
+     </article>
+    <?php endforeach; ?>
+</section>
       
-        </
+</main>
+</body>
+</html>
+

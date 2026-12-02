@@ -102,8 +102,8 @@ else{
             <input type="password" name="password" placeholder="password" required>
             <button type="submit">Submit</button>
         </form>
-</div>
-        <a href="register.php">Don't have an Account? Register Here.</a>
+        </div
+        <a href="register.php" >Don't have an Account? Register Here.</a>
        
         <?php if (!empty($error)): ?>
             <p><?= e($error)?> </p>

@@ -1,8 +1,8 @@
 :root{
     --secondary-color:#579284 ;
     --primary-color: #d96b43;
-    --font-family: 'Helvetica Neue', sans-serif;
-    --back-color:#e4d0c0 ;
+    --font-family: 'Poppins', sans-serif;
+    --back-color:#e7d4c6 ;
     --card-color: #f5efe7;
     --main-text:#1e1e1e;
 }
@@ -45,6 +45,11 @@ button {
     padding: 10px 20px;
     cursor: pointer;
     
+}
+main {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 0 10px;
 }
 footer{
     box-shadow: inset;
@@ -142,10 +147,11 @@ image {
     
 }
 .edit-button img {
-    width: 32px;
-    height: 32px;
+    width: 1.5rem;
+    height: 1.5rem;
     display: block;
-    font-weight: bold
+    font-weight: bold;
+  
 }
 .recipe-info{
     display: flex;
@@ -205,7 +211,9 @@ image {
 .header-top {
     display: flex;
     justify-content: space-between;
+    background-color: var(--card-color);
     align-items: center;
+    padding: 1rem;
     gap: 20px;
 }
 
@@ -257,8 +265,8 @@ image {
 .account-nav {
     display: flex;
    align-items: center;
-    gap: 0.75rem;
-    margin: 0;
+    gap: 0.2rem;
+    margin: 1rem;
 }
  .account-nav a{
   color: var(--secondary-color);
@@ -386,4 +394,64 @@ ol{
 .register-link a:hover {
     color: var(--primary-color);
     text-decoration: underline;
+}
+/*------------------ Upload form -----------*/
+form{
+    display:flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 500px;
+    margin: 1.5rem;
+}
+form label{
+    font-weight:600;
+    font-size:14px;
+    margin-top: 0.8rem
+}
+form input[type="text"],
+form input[type="number"],
+form select,
+form textarea {
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+  box-sizing:border-box;
+}
+form textarea {
+  resize: vertical;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+  outline: 2px solid #4a90d9;
+  border-color: transparent;
+}
+
+form button {
+  margin-top: 1.25rem;
+  align-self: flex-start;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 12px;
+  background: var(--secondary-color);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+form button:hover {
+  background: #245a42;
+}
+
+.error {
+  max-width: 500px;
+  margin: 1rem auto;
+  padding: 0.75rem 1rem;
+  color: #b00020;
+  background: #fdecea;
+  border: 1px solid #f5c2c0;
+  border-radius: 6px;
 }

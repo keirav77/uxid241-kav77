@@ -48,6 +48,7 @@ $error = '';
 
 /*Didn't use ai but just copied conventions from index and changed them to edit instead of added */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$postedId = post_value('id');   
 $editTitle = post_value('edit-title');
 $editSubtitle = post_value('edit-subtitle');
 $editDescription = post_value('edit-description');
@@ -61,13 +62,13 @@ case "C":
 if ($editTitle === '') {
 $error = 'Please enter a title.';
 }
-if ($editCategory === '') {
+elseif ($editCategory === '') {
 $error = 'Please choose a category.';
 }
-if (!is_numeric($editServings)) {
+elseif (!is_numeric($editServings)) {
 $error = 'Servings must be a number.';
 }
-if (!is_numeric($editPrepTime)) {
+elseif (!is_numeric($editPrepTime)) {
 $error = 'Prep time must be a number.';
 }
 /*is numeric checks if it's a number and ! means not */
@@ -114,6 +115,7 @@ error_log($e->getMessage());
 
 <form method="POST">
 <input type="hidden" name="form" value="C">
+
 
 <label for="edit-title">Title</label>
 <input type="text" id="edit-title" name="edit-title" value="<?= e($editTitle) ?>">

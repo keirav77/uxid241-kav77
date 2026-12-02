@@ -22,10 +22,8 @@
         catch (mysqli_sql_exception $e) {
             if ($e->getCode() === 1062) {
         $error = 'This email is already registered.';
-    } else {
-        $error = 'Registration failed. Please try again.';
-    } 
-}
+        }
+    }
  }
     ?>
    <head>
@@ -45,7 +43,7 @@
         <a href="index.php">Home</a>
     </nav>
 </header>
-
+<!--Register form section login is on other page!-->
     <h1>Create an Account</h1>
 
     <form method="post">
@@ -57,12 +55,11 @@
         <button type="submit">Register</button>
 
     </form>
-
+ <a href="login.php">Already have an account? Login here.</a>
     <?php if (!empty($error)): ?>
         <p><?= htmlspecialchars($error) ?></p>
     <?php endif; ?>
-
-    <a href="login.php">Already have an account? Login here.</a>
+   
 
 </body>
 </html>

@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
-// session_start();
+ /*session_start();
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
+error_reporting(E_ALL); */
 require_once __DIR__ . '/../database.php';
 require_once __DIR__ . '/../require_login.php';
 
@@ -49,16 +49,24 @@ return mysqli_stmt_get_result($statement);
 }
 
 
-/*Asked ai how to fix an error after submitting form saying post value wasn't working */
+/*Asked ai how to fix an error after submitting form saying post value wasn't working after hosting site */
 function post_value(string $key): string {
     return isset($_POST[$key]) && is_string($_POST[$key])
         ? trim($_POST[$key])
         : '';
 }
+
+/*Require login 
 if (!isset($_SESSION['user_id'])) {
   header('Location: ../login.php');
   exit;
 }
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+*/
+
 $result = mysqli_execute_query(
     $conn,'SELECT email FROM users WHERE id = ?',
     [$_SESSION['user_id']]
@@ -68,6 +76,7 @@ $user = mysqli_fetch_assoc($result);
 
 $error = '';
 $deleteError = '';
+$message = '';
 
 $categories = mysqli_fetch_all(
     mysqli_query($conn, 'SELECT category_id, category_name FROM categories ORDER BY category_name'),
@@ -81,64 +90,68 @@ if ($_SERVER['REQUEST_METHOD']=== 'POST'){
         $addedCategory = post_value('added-category');
         $addedServings = post_value('added-servings');
         $addedPrepTime = post_value('added-prep-time');
-        $addedImage = post_value('added-image');
-        $deleteId = post_value('delete-id');
+       
   
      /*Asked AI for line 38 if I had enough server side validation for the forms
      Answer: your insert acceps whatever is submitted add this to protect submissions */  
 switch ($_POST['form']?? '') {
-case "A":
-if ($addedTitle === '') {
+    case "A":
+    if ($addedTitle === '') {
     $error = 'Please enter a title.';
-} elseif (!ctype_digit($addedCategory) || (int)$addedCategory < 1) {
+} 
+    elseif (!ctype_digit($addedCategory) || (int)$addedCategory < 1) {
     $error = 'Please choose a valid category.';
-} elseif (!ctype_digit($addedServings) || (int)$addedServings < 1) {
+} 
+    elseif (!ctype_digit($addedServings) || (int)$addedServings < 1) {
     $error = 'Servings must be a positive number.';
-} elseif (!ctype_digit($addedPrepTime)) {
+} 
+    elseif (!ctype_digit($addedPrepTime)) {
     $error = 'Prep time must be a nonnegative number.';
 }
 
-if($error === ''){
-try{
+ if($error === ''){
+    try{
     mysqli_execute_query($conn, 'INSERT INTO recipes 
-      (title, subtitle, description, category_id, servings, prep_time, image)
-    VALUES (?, ?, ?, ?, ?, ?, ?)',
-   [$addedTitle, $addedSubtitle, $addedDescription, $addedCategory,$addedServings,$addedPrepTime,$addedImage
-    ] );
-    $error='Your Recipe has been submitted';
+      (title, subtitle, description, category_id, servings, prep_time,)
+    VALUES (?, ?, ?, ?, ?,?)',
+   [$addedTitle, $addedSubtitle, $addedDescription, $addedCategory,$addedServings,$addedPrepTime
+    ]);
+ header('Location: admin.php?added=1');
+        exit;
+    } catch (mysqli_sql_exception $e) {
+        error_log($e->getMessage());
+        $error = 'Could not save the recipe. Please try again.';
     }
-        catch (mysqli_sql_exception $e){
-            $error= ($e->getMessage());
-        }
-    }
+}
 break;
+
+    
 /* AI use: Asked AI why my insert wasn't working. It said the query had no values list and the
    table name was wrong (recipes, not cookbook). I also learned $e->getMessage() needs error_log()
    to actually save the error. */
-         case "B":
-               if (!ctype_digit($deleteId) || (int)$deleteId < 1) {
+    case "B":
+        $deleteId = post_value('delete-id');
+        
+        if (!ctype_digit($deleteId) || (int)$deleteId < 1) {
         $deleteError = 'Invalid recipe ID.';
     }
-
-    if ($deleteError === '') {
         try {
             mysqli_execute_query(
                 $conn,
                 'DELETE FROM recipes WHERE id = ?',
-                [$deleteId]
+                [(int) $deleteId]
             );
         }
         catch (mysqli_sql_exception $e) {
+            error_log($e->getMessage());    
             $deleteError = 'There was an error with your deletion.';
-            error_log($e->getMessage());
+            
         }
     }
 
-    default:
-        echo "Something is broken.";
-        break;
+
 }
-}
+
       
 $sql = 'SELECT r.id, r.title, r.subtitle, r.description, r.servings, r.prep_time, r.image, c.category_name
         FROM recipes r
@@ -168,7 +181,7 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
         <a href="register.php">Register</a>
     </nav>
 </div>
-      
+</header>     
 <form action="../search.php" method="GET">
     <label for="search_recipe">Search for a Recipe here:</label>
 
@@ -238,8 +251,6 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
   <input type="file" name="photo">
   <button type="submit">Upload</button>
 </form>
-
-
 </header>
 
 <main>
@@ -250,7 +261,6 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
 
     </section>
 
-    
 
 <h2>All Recipes</h2>
 <!-- AI use: ChatGPT helped troubleshoot the recipe card foreach loop
@@ -258,17 +268,20 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
 <section class="recipe-grid">
 <?php foreach ($recipes as $recipe): ?>
     <article class="recipe-card">
+
+<?php if (!empty($recipe['image'])): ?>
+        <img class="recipe-image"
+     src="../<?=e($recipe['image']) ?>"
+     alt="<?= e($recipe['title']) ?>">
+<?php endif; ?>
+
 <form method="POST">
     <input type="hidden" name="form" value="B">
     <input type="hidden" name="delete-id"
            value="<?= e((string)$recipe['id']) ?>">
     <button type="submit">Delete Recipe</button>
 </form>
-<?php if (!empty($recipe['image'])): ?>
-        <img class="recipe-image"
-     src="../<?=e($recipe['image']) ?>"
-     alt="<?= e($recipe['title']) ?>">
-<?php endif; ?>
+
 
 <!-- AI use: ChatGPT helped troubleshoot the e() escaping function
 // so it could safely display database values. !-->
@@ -281,15 +294,15 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
  <div class="recipe-info"> 
     <!--Edit Recipe!-->
     <div class="recipe-actions">
-<a class="edit-button" href="edit.php?id=<?= e((string)$recipe['id']) ?>">
-   <img src="../uploads/images/pen.svg" alt="Pencil icon">
+<a class="edit-button" href="./edit.php?id=<?= e((string)$recipe['id']) ?>">
+   Edit
 </a>
 </div>
    <p class="category">
     <?= e($recipe['category_name']) ?></p> 
  <h3><?= e($recipe['title']) ?> </h3>  
  <p class="subtitle"><?= e($recipe['subtitle']) ?></p>     
-    <p class= "description"><?= e($recipe['description']) ?></p>
+  <p class= "description"><?= e($recipe['description']) ?></p>
            
      <div class="recipe-details">
         <span>
@@ -301,10 +314,7 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
                 </a>
             </div>  
         </div>
-       <!--Ai: How do i add the images as files:!-->
-     
-       <!--Prompt: Hello, may you assist me in learning how to code in photos for my php project as inline folder location names inside of php my admin, instead of hard coding it into vs code. 
-       AI: 
+       <!--Ai: How do i add the images as files:
        Tips: Make sure image varcar length is 255 and allows null!-->
 
 

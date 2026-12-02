@@ -54,26 +54,51 @@ mysqli_free_result($result);
     <link rel= "stylesheet" href="styles/style.css"> 
 </head>
 <body>
-
+    <header class="site-header">
+        <a href="index.php" class="site-logo"> Cookbook  </a>
+        <nav>
+</header>
+<nav class="home">
+        <a href="index.php">Home</a>
+    </nav>
 <h2> Search Results </h2>
 
 <?php if ($search_recipe !== ''): ?>
   <p> you searched for: <?= e($search_recipe)?> </p>
 <?php endif; ?>
+<?php if ($search_recipe === ''): ?>
+        <p>Enter a search term above.</p>
+    <?php else: ?>
+        <h2>Results for "<?= e($search_recipe) ?>"</h2>
 
-<?php if (empty($recipes)): ?>
-<p>No recipes found.</p>
-<?php endif; ?>
-  
-  <?php foreach ($recipes as $recipe): ?>
+        <?php if (!$recipes): ?>
+            <p>No recipes found.</p>
+        <?php endif; ?>
 
-  <h2><?= e($recipe['title']) ?> </h2>
-  <p><?= e($recipe['description']) ?> </p>
- <li>Serves: <?= e($recipe['servings']) ?></li>
-<li>Category: <?= e($recipe['category_name']) ?></li>
-<li>Prep time: <?= e($recipe['prep_time']) ?></li>
-<?php endforeach; ?>
+<section class="recipe-grid">
+    <?php foreach ($recipes as $recipe): ?>
+<article class="recipe-card">
+    <?php if (!empty($recipe['image'])): ?>
+    <img class="recipe-image"src="./<?= e($recipe['image']) ?>"alt="<?= e($recipe['title']) ?>">
+    <?php endif; ?>
 
+    <div class="recipe-info">
+    <p class="category"><?= e((string)$recipe['category_name']) ?></p>
+    <h3><?= e($recipe['title']) ?></h3>
+    <p class="subtitle"><?= e((string)$recipe['subtitle']) ?></p>
+      <p class="description"><?= e((string)$recipe['description']) ?></p>
 
+    <div class="recipe-details">
+    <span>Serves <?= e((string)$recipe['servings']) ?></span>
+      <a class="recipe-button" href="recipe.php?id=<?= e((string)$recipe['id']) ?>">View Recipe</a>
+      </div>
+       </div>
+   </article>
+  <?php endforeach; ?>
+</section>
+   <?php endif; ?>
+</main>
+</body>
+</html>
 
 <!-- Ai prompt: When I type in chicken and hit submit it says "Please enter a recipe to search for." but I did enter chicken. Why is it saying that? -->

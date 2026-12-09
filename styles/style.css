@@ -461,27 +461,63 @@ form button:hover {
   margin: 8px 0 0;
   padding: 14px 14px 40px;
   background: #fff;
-  border:var(--card-color) 1px;
+  border:var(--card-color) 4px;
   border-radius: 3px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 12px 28px rgba(50, 35, 25, 0.18);
-  transform: rotate(-1.5deg);
+  transform: rotate(-1 deg);
   transition: transform 0.2s;
 
-}
-.ingredients-photo:hover {
-  transform: rotate(0deg);
 }
 .ingredients-section {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 24px 40px;
-    background-color:red;
     margin: 30px 0;
+}
+.ingredients-image {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 
 .ingredients-section h2 {
     flex-basis: 100%;
     margin: 0;
+}
+.ingredients-list {
+    flex: 1;
+    min-width: 260px;
+    max-width: 520px;
+    margin: 8px 0 0;
+    padding: 10px 24px;
+    list-style: none;
+    background-color: var(--card-color);
+    border: 1px solid #ead0bb;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.ingredients-list li {
+    position: relative;
+    padding: 5px 12px;
+    border-bottom: 1px solid #ead0bb;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--main-text);
+}
+.ingredients-list li:last-child {
+    border-bottom: none;
+}
+
+.ingredients-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
 }

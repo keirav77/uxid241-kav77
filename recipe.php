@@ -16,6 +16,7 @@ $sql = 'SELECT
             r.servings,
             r.prep_time,
             r.image,
+            r.ingredients_image,
             c.category_name
         FROM recipes r
         LEFT JOIN categories c
@@ -39,7 +40,7 @@ $ingredients_sql = 'SELECT full_ingredient, unit,name, quantity
 FROM ingredients 
 WHERE recipe_id =?';
 
-/* */
+
 $ingredients_stmt = mysqli_prepare($conn, $ingredients_sql);
 mysqli_stmt_bind_param($ingredients_stmt, 'i', $id);
 mysqli_stmt_execute($ingredients_stmt);
@@ -73,7 +74,6 @@ $steps = mysqli_fetch_all($steps_result, MYSQLI_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title><?= e($recipe['title']) ?></title>
-
     <link rel="stylesheet" href="styles/style.css">
 </head>
 
@@ -107,13 +107,20 @@ $steps = mysqli_fetch_all($steps_result, MYSQLI_ASSOC);
         </p>
     <section class="ingredients-section">
         <h2>Ingredients</h2>
+        <?php if (!empty($recipe['ingredients_image'])): ?>
+            <div class="ingredients-photo">
+                <img class="ingredients-image"
+                src="<?= e($recipe['ingredients_image']) ?>"
+                alt=" A photo of all the ingredients as a group for <?= e($recipe['title'])?>">
+            </div>
+                <?php endif; ?>
             <ul class= "ingredients-list">
                 <?php foreach ($ingredients as $ingredient): ?>
-                    <li>
-                        <?php echo htmlspecialchars($ingredient['full_ingredient']); ?> 
-                    </li>
+                <li>
+                    <?php echo htmlspecialchars($ingredient['full_ingredient']); ?> 
+                </li>
                 <?php endforeach; ?>
-                </ul>
+         </ul>
     </section>
 
         <!--Used ol because i wanted it to be an ordered list and not a bulleted list like ul!--> 
@@ -133,6 +140,5 @@ $steps = mysqli_fetch_all($steps_result, MYSQLI_ASSOC);
   
 
     </main>
-
 </body>
 </html>

@@ -455,3 +455,33 @@ form button:hover {
   border: 1px solid #f5c2c0;
   border-radius: 6px;
 }
+.ingredients-photo{
+    width: 75%;
+    max-width: 380px;
+  margin: 8px 0 0;
+  padding: 14px 14px 40px;
+  background: #fff;
+  border:var(--card-color) 1px;
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 12px 28px rgba(50, 35, 25, 0.18);
+  transform: rotate(-1.5deg);
+  transition: transform 0.2s;
+
+}
+.ingredients-photo:hover {
+  transform: rotate(0deg);
+}
+.ingredients-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px 40px;
+    background-color:red;
+    margin: 30px 0;
+}
+
+
+.ingredients-section h2 {
+    flex-basis: 100%;
+    margin: 0;
+}

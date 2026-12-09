@@ -56,6 +56,8 @@ $editCategory = post_value('edit-category');
 $editServings = post_value('edit-servings');
 $editPrepTime = post_value('edit-prep-time');
 $editImage = post_value('edit-image');
+
+
 switch ($_POST['form'] ?? '') {
 case "C":
     /*The edit form has a hidden field named form with the value C. The switch reads that value (or an empty string if it’s missing) and runs the matching case. Here, C means “update this recipe.” This is the same idea as your A for add and B for delete on the index page. */

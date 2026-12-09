@@ -25,7 +25,7 @@ if (ctype_digit($category)) {
     $sql .= ' WHERE r.category_id = ' . (int)$category;
 }
 
-$sql .= ' ORDER BY c.category_name ASC, r.title ASC';
+$sql .= ' ORDER BY r.title ASC, c.category_name ASC';
 $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
@@ -111,6 +111,9 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
 </section>
       
 </main>
+<footer> 
+    
+</footer>
 </body>
 </html>
 

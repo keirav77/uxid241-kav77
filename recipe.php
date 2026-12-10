@@ -5,7 +5,13 @@ require __DIR__ . '/config.php';
 
 $id = $_GET['id'] ?? '';
 
-if (!is_string($id) || !ctype_digit($id)) {
+/*if (!is_string($id) || !ctype_digit($id)) {
+    exit('Invalid recipe.');
+}*/
+/*I replaced the code above with filter_validate_int because it checks the number as a interger instead of checking each character within a string.
+I had help with AI in this section because I did not understand what ctype_digit was doing */
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($id === null || $id === false) {
     exit('Invalid recipe.');
 }
 
@@ -74,6 +80,9 @@ $steps = mysqli_fetch_all($steps_result, MYSQLI_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title><?= e($recipe['title']) ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet"> 
     <link rel="stylesheet" href="styles/style.css">
 </head>
 

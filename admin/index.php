@@ -165,31 +165,52 @@ $recipes = mysqli_fetch_all(mysqli_query($conn, $sql), MYSQLI_ASSOC);
 <head>
     <meta charset="UTF-8">
     <title>My Cookbook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet"> 
     <link rel="stylesheet" href="../styles/style.css">
 </head>
 <body>
 <header>
-          <header class="site-header">
+       <header class="site-header">
     <div class="header-top">    
+        <a class="site-logo" href="index.php">
+    <img class="logo-img" src="../styles/images/logo.svg" alt="Keira's Cookbook logo with two spoons and a hat as an apostrophe">
+</a> 
+         
     <h1> Keira Vaughan's Cookbook</h1>
 <!-- Asked Ai why it was saying hello world twice, i pasted in my echo statement in the beginning of the php, and then i also put in the one in my html. 
  The answer I got was that both work but I will be able to have more control over the output, and other adjustments if I use the echo statement in the html. 
  So I decided to remove the echo "hello world!" after declaring the strict types. -->
-<div class="login-card">
+<div class="toolbar">
+    
+    <form class="search-form" method="get" action="index.php">
+        <label for="q">Search recipes</label>
+        <input type="text" id="q" name="q" placeholder="Try chicken, pasta, salad">
+        <button type="submit">Search</button>
+    </form>
+
+    <form class="filter-form" method="get" action="index.php">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All categories</option>
+        <?php foreach ($categories as $cat): ?>-/
+            <option value="<?= e((string)$cat['category_id']) ?>"
+                <?= $category === (string)$cat['category_id'] ? 'selected' : '' ?>>
+                <?= e($cat['category_name']) ?>
+            </option>
+        <?php endforeach; ?>
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+    <div class="login-card">
     <nav class="account-nav">
-        <a href="login.php">Log In</a>
-        <a href="register.php">Register</a>
-    </nav>
+        <a href="logout.php">Log out</a>
+</nav>
 </div>
-</header>     
-<form action="../search.php" method="GET">
-    <label for="search_recipe">Search for a Recipe here:</label>
-
-    <input type="text" id="search_recipe" name="search_recipe">
-
-    <button type="submit">Search Recipes</button>
-</form>
-
+        </div>
+</header>
+<main>
 <h2>Admin: Add a Recipe </h2>
 <!--AI use: Asked AI to explain how to show error messages. The if checks whether $error or
    $deleteError has text (an empty string counts as false), and only then prints the message in a

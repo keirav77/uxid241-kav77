@@ -26,7 +26,11 @@ Update: Administrators can edit existing recipe information.
 Delete: Administrators can remove recipes from the database.
 
 All database write operations use prepared statements. Recipe forms include server-side validation, and dynamic output is escaped using htmlspecialchars().
-
+## database setup
+In phpMyAdmin (or the MySQL command line), create an empty database named cookbook with the collation utf8mb4_unicode_ci.
+Import schema.sql. It creates all the tables (categories, recipes, ingredients, recipe_steps, users) and loads the recipe data.
+Use the same database name in config.php.
+use config.example.php
 ## Authentication and Admin Access
 
 Login system using email and password.
@@ -94,4 +98,9 @@ Register.php ai use:  //AI use: $email = trim($_POST 'email' ?? ''); I used ai t
 
         Config: Ai use: I kept getting an error that said my user and pass was a fatal error. I pasted in the error to 
  ChatGpt and asked what it meant they said: That error means your PHP code is reaching MySQL, but MySQL is rejecting the username/password in your config file.
- Do you still have a placeholder as a user-name?" So i changed it to root and it worked.-->
+ Do you still have a placeholder as a user-name?" So i changed it to root and it worked.
+
+ Reviewed my PHP files and the database file, and pointed out bugs and security problems.
+Rewrote login.php, register.php, admin/index.php, admin/edit.php, admin/upload.php, and admin/logout.php (validation with filter_var, session cookie settings, the insert and delete fixes).
+Rewrote the category filter in index.php to use a bound parameter and an (int) cast instead of ctype_digit and string-built SQL, and changed the id check in recipe.php to filter_input with FILTER_VALIDATE_INT.
+Helped fix the database file (schema.sql), including the column lists, the recipe ids, and the ingredients primary key.

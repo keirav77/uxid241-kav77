@@ -74,9 +74,9 @@
         <div class="goals">
             <h3>Project Goals</h3>
             <div class="goal-grid">
-                <p>01 <span>Make recipes easier to discover.</span></p>
-                <p>02 <span>Help users find recipes by category.</span></p>
-                <p>03 <span>Make ingredients and instructions easy to access.</span></p>
+                <p>01 <span>Make recipes easier to discover. Users are only one click away from recipes</span></p>
+                <p>02 <span>Help users find recipes by category. Through sorting by Chicken, Beef, Vegetarian, Fish & Seafood, and Pork</span></p>
+                <p>03 <span>Make ingredients and instructions easy to access. </span></p>
                 <p>04 <span>Allow users to add, edit, and manage recipes.</span></p>
             </div>
         </div>
@@ -99,7 +99,7 @@
             </div>
 
             <div class="process-image">
-                <img src="images/style-guide.png" alt="Cookbook style guide">
+                <img src="styles/images/Untitled.png" alt="Cookbook style guide">
             </div>
         </div>
 
@@ -112,6 +112,40 @@
                     called cookbook, with separate tables for recipes,
                     categories, ingredients, recipe steps, and users.
                 </p>
+                <p>Heres how the tables were structured</p>
+                <p>cookbook</p>
+                <ul>categories
+                    <li>Chicken</li>
+                    <li>Beef</li>
+                    <li>Vegetarian</li>
+                    <li>Fish & Seafood</li>
+                    <li> Pork</li>
+                </ul>
+                <ul> ingredients
+                     <li>ingredient_id</li>
+                    <li>recipe_id</li>
+                    <li>unit</li>
+                    <li>name</li>
+                    <li> full_ingredient</li>
+                     <li> quantity</li>
+                </ul>
+                    <ul> recipes
+                     <li>id</li>
+                    <li>title</li>
+                    <li>description</li>
+                    <li>servings</li>
+                    <li>created_at</li>
+                     <li>prep_time</li>
+                     <li>subtitle</li>
+                    <li>category_id</li>
+                     <li>image</li>
+                     <li>ingredients_image</li>
+                </ul>
+                  <ul>users
+                    <li>id</li>
+                    <li>email</li>
+                    <li>password_hash</li>
+                </ul>
             </div>
 
             <div class="process-image">

@@ -63,7 +63,6 @@ $result = mysqli_execute_query(
 );
 $user = mysqli_fetch_assoc($result);
 
-
 $error = '';
 $deleteError = '';
 $message = '';
@@ -116,7 +115,6 @@ switch ($_POST['form']?? '') {
     }
 }
 break;
-
     
 /* AI use: Asked AI why my insert wasn't working. It said the query had no values list and the
    table name was wrong (recipes, not cookbook). I also learned $e->getMessage() needs error_log()

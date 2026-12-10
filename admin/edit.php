@@ -33,9 +33,12 @@ $recipe = mysqli_fetch_assoc($result);
 if (!$recipe) {
     exit('Recipe not found.');
 }
-$categories = mysqli_fetch_all(
-    mysqli_query($conn, 'SELECT category_id, category_name FROM categories ORDER BY category_name'),
-    MYSQLI_ASSOC);
+$category_result = mysqli_execute_query(
+    $conn,
+    'SELECT category_id, category_name FROM categories ORDER BY category_name'
+);
+
+$categories = mysqli_fetch_all($category_result, MYSQLI_ASSOC);
 
 $editTitle = (string)$recipe['title'];
 $editSubtitle = (string)$recipe['subtitle'];
@@ -99,7 +102,7 @@ error_log($e->getMessage());
 <head>
     <meta charset="UTF-8">
     <title>Edit recipe</title>
-    link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet"> 
     <link rel="stylesheet" href="../styles/style.css">
@@ -133,14 +136,13 @@ error_log($e->getMessage());
 
 <label for="edit-category">Category</label>
 <select id="edit-category" name="edit-category">
-<option value="">Choose...</option>
 
 <?php foreach ($categories as $cat): ?>
-    <option value="<?= e((string)$cat['category_id']) ?>">
-   <?= $editCategory === (string)$cat['category_id'] ? 'selected' : '' ?>
-    <?= e($cat['category_name']) ?>
-    
-</option>
+    <option
+        value="<?= e((string)$cat['category_id']) ?>"
+        <?= $editCategory === (string)$cat['category_id'] ? 'selected' : '' ?>>
+        <?= e($cat['category_name']) ?>
+    </option>
 <?php endforeach; ?>
 </select>
 

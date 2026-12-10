@@ -1,6 +1,15 @@
 <?php 
 declare(strict_types=1);
+session_set_cookie_params([
+    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+    'httponly' => true,
+    'samesite' => 'Lax'
+]);
+
 session_start();
+
+require_once 'database.php';
+
 ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
@@ -52,7 +61,7 @@ return mysqli_stmt_get_result($statement);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $plain = $_POST['password'] ?? '';
-    $hash = password_hash($plain, PASSWORD_DEFAULT);
+    /*$hash = password_hash($plain, PASSWORD_DEFAULT);*/
 
 $result = mysqli_execute_query(
     $conn,

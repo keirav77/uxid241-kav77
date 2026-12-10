@@ -37,8 +37,7 @@ mysqli_stmt_bind_param($statement, $types, ...$values);
 mysqli_stmt_execute($statement);
  
 
-// INSERT, UPDATE and DELETE return no rows: report success with true,
-// like the real function, without asking for a result.
+
 if (mysqli_stmt_result_metadata($statement) === false) {
 return true;
 }
@@ -56,16 +55,7 @@ function post_value(string $key): string {
         : '';
 }
 
-/*Require login 
-if (!isset($_SESSION['user_id'])) {
-  header('Location: ../login.php');
-  exit;
-}
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-*/
 
 $result = mysqli_execute_query(
     $conn,'SELECT email FROM users WHERE id = ?',
@@ -112,11 +102,13 @@ switch ($_POST['form']?? '') {
  if($error === ''){
     try{
     mysqli_execute_query($conn, 'INSERT INTO recipes 
-      (title, subtitle, description, category_id, servings, prep_time,)
+      (title, subtitle, description, category_id, servings, prep_time)
     VALUES (?, ?, ?, ?, ?,?)',
-   [$addedTitle, $addedSubtitle, $addedDescription, $addedCategory,$addedServings,$addedPrepTime
+   [$addedTitle, $addedSubtitle, $addedDescription, (int)$addedCategory,
+        (int)$addedServings,
+        (int)$addedPrepTime
     ]);
- header('Location: admin.php?added=1');
+ header('Location: index.php?added=1');
         exit;
     } catch (mysqli_sql_exception $e) {
         error_log($e->getMessage());
@@ -148,11 +140,8 @@ break;
             
         }
     }
-
-
 }
 
-      
 $sql = 'SELECT r.id, r.title, r.subtitle, r.description, r.servings, r.prep_time, r.image, c.category_name
         FROM recipes r
         JOIN categories c ON c.category_id = r.category_id

@@ -1,30 +1,44 @@
 <?php
-    declare(strict_types=1);
-    require 'database.php';
+declare(strict_types=1);
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        //AI use: $email = trim($_POST['email'] ?? ''); I used ai to figure out why I was getting an error from
-        //$email = post_value('email'); and it was because my php didn't recognize post_value
-        $email = trim($_POST['email'] ?? '');
-        $plain = $_POST['password'] ?? '';
-       
-       //Password hash//
+require_once 'database.php';
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim($_POST['email'] ?? '');
+    $plain = $_POST['password'] ?? '';
+    $confirm_password = $_POST['confirm_password'] ?? '';
+
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Please enter a valid email.';
+    } elseif (strlen($plain) < 8) {
+        $error = 'Password must be at least 8 characters.';
+    } elseif ($plain !== $confirm_password) {
+        $error = 'Passwords do not match.';
+    } else {
         $hash = password_hash($plain, PASSWORD_DEFAULT);
 
-        try{
+        try {
             mysqli_execute_query(
-                $conn, 'INSERT INTO users (email, password_hash) VALUES (?, ?)',
+                $conn,
+                'INSERT INTO users (email, password_hash) VALUES (?, ?)',
                 [$email, $hash]
             );
+
             header('Location: login.php');
             exit;
-        }
-        catch (mysqli_sql_exception $e) {
+
+        } catch (mysqli_sql_exception $e) {
             if ($e->getCode() === 1062) {
-        $error = 'This email is already registered.';
+                $error = 'This email is already registered.';
+            } else {
+                error_log($e->getMessage());
+                $error = 'Registration failed. Please try again.';
+            }
         }
     }
- }
+}
     ?>
    <head>
     <meta charset="utf-8">

@@ -11,12 +11,30 @@ $message = '';
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $file = $_FILES['photo'];
-
     try {
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            throw new RuntimeException('Upload failed.');
+        if ($recipe_id < 1) {
+            throw new RuntimeException('Invalid recipe ID.');
+        }
+
+        $result = mysqli_execute_query(
+            $conn,
+            'SELECT id FROM recipes WHERE id = ?',
+            [$recipe_id]
+        );
+
+        if (!mysqli_fetch_assoc($result)) {
+            throw new RuntimeException('Recipe not found.');
+        }
+
+        if (!isset($_FILES['photo']) ||
+            $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Please select an image.');
+        }
+
+        $file = $_FILES['photo'];
+
+        if ($file['size'] > 2 * 1024 * 1024) {
+            throw new RuntimeException('Image must be under 2MB.');
         }
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -28,33 +46,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'image/webp' => 'webp'
         ];
 
-        if (!isset($allowed[$mime]) || $file['size'] > 2 * 1024 * 1024) {
-            throw new RuntimeException('Invalid image or file too large.');
+        if (!isset($allowed[$mime])) {
+            throw new RuntimeException('Only JPG, PNG, and WebP images are allowed.');
         }
 
-        $saved = uniqid('upload-') . '.' . $allowed[$mime];
+        if (!is_dir($folder)) {
+            mkdir($folder, 0755, true);
+        }
+
+        $saved = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
 
         if (!move_uploaded_file($file['tmp_name'], $folder . '/' . $saved)) {
-            throw new RuntimeException('Upload failed.');
+            throw new RuntimeException('Could not save image.');
         }
+
+        $image_path = 'form-uploads/' . $saved;
 
         mysqli_execute_query(
             $conn,
-            'UPDATE Recipes SET main_image = ? WHERE id = ?',
-            [$saved, $recipe_id]
+            'UPDATE recipes SET image = ? WHERE id = ?',
+            [$image_path, $recipe_id]
         );
 
-        $message = 'Image uploaded!';
+        $message = 'Image uploaded successfully!';
 
     } catch (RuntimeException $e) {
         $errors[] = $e->getMessage();
+    } catch (mysqli_sql_exception $e) {
+        error_log($e->getMessage());
+        $errors[] = 'Database error while uploading image.';
     }
 }
-
-//AI USE: Help me create a safe readable unique name for the file, I want to make sure that its clean before I approve it to my folders. When writing it out highlight and explain which parts of the code are meeting the 3 requirements of it. The 3 requirements are, make sure it's safe by using pathinfo, make it has a verified extension, and the name is unique.
-//This AI use is for Lines: 41-63   
-//function make_safe_name(string $original_name, string $ext, string $folder): string{
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
